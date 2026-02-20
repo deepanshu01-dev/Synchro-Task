@@ -3,6 +3,7 @@ from rest_framework import viewsets
 from .models import Project, Task
 from .serializers import ProjectSerializer , TaskSerializer
 from rest_framework.views import APIView
+from rest_framework.decorators import action
 
 
 # Create your views here.
@@ -20,5 +21,15 @@ class ProjectViewSet(TenantViewSet):
 class TaskViewSet(TenantViewSet):
   queryset = Task.objects.all()
   serializer_class = TaskSerializer
+
+  @action(detail=False, methods=['get'])
+  def kanban(self, request):
+    tasks = self.get_queryset()
+    board_data = {
+      "todo": TaskSerializer(tasks.filter(status='TODO'), many=True).data, "in_progress": TaskSerializer(tasks.filter(status='IN_PROGRESS'), many=True).data, "done": TaskSerializer(tasks.filter(status='DONE'), many=True).data
+    }
+    return self.response(board_data)
+  
+
   
 
